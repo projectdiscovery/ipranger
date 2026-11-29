@@ -3,10 +3,10 @@ module github.com/projectdiscovery/ipranger
 go 1.26.0
 
 require (
-	github.com/projectdiscovery/hmap v0.0.105
+	github.com/projectdiscovery/hmap v0.0.106
 	github.com/projectdiscovery/mapcidr v1.1.97
-	github.com/projectdiscovery/networkpolicy v0.1.59
-	github.com/projectdiscovery/utils v0.11.15
+	github.com/projectdiscovery/networkpolicy v0.1.60
+	github.com/projectdiscovery/utils v0.11.17
 	github.com/yl2chen/cidranger v1.0.2
 )
 
@@ -21,7 +21,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/microcosm-cc/bluemonday v1.0.27 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/projectdiscovery/blackrock v0.0.2 // indirect
+	github.com/projectdiscovery/blackrock v0.0.4 // indirect
 	github.com/saintfish/chardet v0.0.0-20230101081208-5e3ef4b5456d // indirect
 	github.com/syndtr/goleveldb v1.0.0 // indirect
 	github.com/tidwall/btree v1.6.0 // indirect
