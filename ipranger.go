@@ -125,8 +125,13 @@ func (ir *IPRanger) add(host string) error {
 		if err != nil {
 			return err
 		}
+		// count the addresses only when the trie actually accepts the
+		// network; a failed insert must not inflate the stats
+		if err := ir.iprangerop.Insert(cidranger.NewBasicRangerEntry(*network)); err != nil {
+			return err
+		}
 		atomic.AddUint64(&ir.Stats.IPS, mapcidr.AddressCountIpnet(network))
-		return ir.iprangerop.Insert(cidranger.NewBasicRangerEntry(*network))
+		return nil
 	}
 
 	return nil
@@ -154,10 +159,19 @@ func (ir *IPRanger) delete(host string) error {
 		return err
 	}
 
-	atomic.AddUint64(&ir.Stats.IPS, -mapcidr.AddressCountIpnet(network))
-	_, err = ir.iprangerop.Remove(*network)
+	// cidranger's Remove returns (nil, nil) when the network is not in the
+	// trie, so the counter may only move when an entry was really removed;
+	// otherwise deleting an unadded or merely overlapping network underflows
+	// the uint64 counter
+	removed, err := ir.iprangerop.Remove(*network)
+	if err != nil {
+		return err
+	}
+	if removed != nil {
+		atomic.AddUint64(&ir.Stats.IPS, -mapcidr.AddressCountIpnet(network))
+	}
 
-	return err
+	return nil
 }
 
 func (ir *IPRanger) AddHostWithMetadata(host, metadata string) error {
