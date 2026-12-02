@@ -10,7 +10,11 @@ func TestStatsDeleteUnaddedNetwork(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	if err := ir.Delete("192.168.0.1"); err != nil {
 		t.Fatalf("Delete returned unexpected error: %s", err)
@@ -27,7 +31,11 @@ func TestStatsDeleteOverlappingUnaddedNetwork(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	if err := ir.Add("10.0.0.0/24"); err != nil {
 		t.Fatalf("could not add network: %s", err)
@@ -55,7 +63,11 @@ func TestStatsAddDeleteRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	if err := ir.Add("192.168.0.0/24"); err != nil {
 		t.Fatalf("could not add network: %s", err)
