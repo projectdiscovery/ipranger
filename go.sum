@@ -43,8 +43,8 @@ github.com/pkg/errors v0.9.1/go.mod h1:bwawxfHBFNV+L2hUp1rHADufV3IMtnDRdf1r5NINE
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
 github.com/projectdiscovery/blackrock v0.0.4 h1:xFqk3gqbLDfJuqfpTer+rtwz3q7JLnz/a/A2hbFB8rI=
 github.com/projectdiscovery/blackrock v0.0.4/go.mod h1:ANUtjDfaVrqB453bzToU+YB4cUbvBRpLvEwoWIwlTss=
-github.com/projectdiscovery/hmap v0.0.106 h1:I/y0GXanBFKgZ4fAQVgxvVu554/laiutLt1wFCIOYiE=
-github.com/projectdiscovery/hmap v0.0.106/go.mod h1:exWCP0QApQdTD5igWWnQOi0JW0sbBKY8cptzluVwi24=
+github.com/projectdiscovery/hmap v0.0.107 h1:LFhLsd8uyI8XUqHPLHSCVTwZTGWeKoyFrV2hi42z434=
+github.com/projectdiscovery/hmap v0.0.107/go.mod h1:8OVHdcHTTZUqD+dFt5Ov32Ry4a0ontHQGDgbwFQcko0=
 github.com/projectdiscovery/mapcidr v1.1.97 h1:7FkxNNVXp+m1rIu5Nv/2SrF9k4+LwP8QuWs2puwy+2w=
 github.com/projectdiscovery/mapcidr v1.1.97/go.mod h1:9dgTJh1SP02gYZdpzMjm6vtYFkEHQHoTyaVNvaeJ7lA=
 github.com/projectdiscovery/networkpolicy v0.1.60 h1:ACIFPlLsZxf9s34wAHXTNxynPDhkkee1H/uEQeqBV3U=
