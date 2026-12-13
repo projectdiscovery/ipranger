@@ -3,10 +3,10 @@ module github.com/projectdiscovery/ipranger
 go 1.26.0
 
 require (
-	github.com/projectdiscovery/hmap v0.0.107
+	github.com/projectdiscovery/hmap v0.0.108
 	github.com/projectdiscovery/mapcidr v1.1.97
-	github.com/projectdiscovery/networkpolicy v0.1.60
-	github.com/projectdiscovery/utils v0.11.17
+	github.com/projectdiscovery/networkpolicy v0.1.62
+	github.com/projectdiscovery/utils v0.12.0
 	github.com/yl2chen/cidranger v1.0.2
 )
 
@@ -36,7 +36,7 @@ require (
 	go.uber.org/multierr v1.11.0 // indirect
 	golang.org/x/exp v0.0.0-20250106191152-7588d65b2ba8 // indirect
 	golang.org/x/net v0.60.0 // indirect
-	golang.org/x/sys v0.49.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 	gopkg.in/yaml.v2 v2.4.0 // indirect
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
