@@ -3,10 +3,10 @@ module github.com/projectdiscovery/ipranger
 go 1.26.0
 
 require (
-	github.com/projectdiscovery/hmap v0.0.108
+	github.com/projectdiscovery/hmap v0.0.109
 	github.com/projectdiscovery/mapcidr v1.1.97
-	github.com/projectdiscovery/networkpolicy v0.1.62
-	github.com/projectdiscovery/utils v0.12.0
+	github.com/projectdiscovery/networkpolicy v0.1.63
+	github.com/projectdiscovery/utils v0.12.1
 	github.com/yl2chen/cidranger v1.0.2
 )
 
