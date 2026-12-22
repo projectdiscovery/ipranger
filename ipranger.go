@@ -218,16 +218,26 @@ func (ir *IPRanger) Close() error {
 }
 
 func (ir *IPRanger) Shrink() error {
-	// shrink all the cidrs and ips (ipv4)
+	// shrink all the cidrs and ips currently held by the ranger.
+	// Hosts only records entries added through AddHostWithMetadata, and it
+	// keeps entries removed with Delete, so the trie is the source of truth:
+	// building from Hosts dropped networks added with Add and brought back
+	// networks that had been deleted.
 	var items []*net.IPNet
-	ir.Hosts.Scan(func(item, _ []byte) error {
-		ipnet, err := ir.asIPNet(string(item))
+	for _, all := range []string{"0.0.0.0/0", "::/0"} {
+		_, allNet, err := net.ParseCIDR(all)
 		if err != nil {
 			return err
 		}
-		items = append(items, ipnet)
-		return nil
-	})
+		entries, err := ir.iprangerop.CoveredNetworks(*allNet)
+		if err != nil {
+			return err
+		}
+		for _, entry := range entries {
+			network := entry.Network()
+			items = append(items, &network)
+		}
+	}
 	ir.CoalescedIPV4, ir.CoalescedIPV6 = mapcidr.CoalesceCIDRs(items)
 	// reset the internal ranger with the new data
 	ir.iprangerop = cidranger.NewPCTrieRanger()
