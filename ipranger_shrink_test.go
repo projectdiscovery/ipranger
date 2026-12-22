@@ -9,7 +9,11 @@ func TestShrinkKeepsNetworksAddedWithAdd(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	for _, n := range []string{"10.0.0.0/24", "10.0.1.0/24", "192.168.5.5", "2001:db8::/32"} {
 		if err := ir.Add(n); err != nil {
@@ -39,7 +43,11 @@ func TestShrinkDoesNotRestoreDeletedNetwork(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	if err := ir.AddHostWithMetadata("10.0.0.1", "h1"); err != nil {
 		t.Fatalf("could not add host: %s", err)
@@ -64,7 +72,11 @@ func TestShrinkCoalescesMetadataNetworks(t *testing.T) {
 	if err != nil {
 		t.Fatalf("could not create ipranger: %s", err)
 	}
-	defer ir.Close()
+	defer func() {
+		if err := ir.Close(); err != nil {
+			t.Errorf("could not close ipranger: %s", err)
+		}
+	}()
 
 	for _, n := range []string{"10.1.0.0/24", "10.1.1.0/24"} {
 		if err := ir.AddHostWithMetadata(n, "h"); err != nil {
@@ -73,6 +85,9 @@ func TestShrinkCoalescesMetadataNetworks(t *testing.T) {
 	}
 	if err := ir.Shrink(); err != nil {
 		t.Fatalf("Shrink returned unexpected error: %s", err)
+	}
+	if got := ir.Stats.IPS; got != 512 {
+		t.Errorf("Stats.IPS = %d after Shrink, want 512", got)
 	}
 	if len(ir.CoalescedIPV4) != 1 || ir.CoalescedIPV4[0].String() != "10.1.0.0/23" {
 		t.Errorf("CoalescedIPV4 = %v, want [10.1.0.0/23]", ir.CoalescedIPV4)
