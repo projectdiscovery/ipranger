@@ -11,7 +11,6 @@ import (
 	"github.com/projectdiscovery/mapcidr"
 	"github.com/projectdiscovery/networkpolicy"
 	iputil "github.com/projectdiscovery/utils/ip"
-	stringsutil "github.com/projectdiscovery/utils/strings"
 	"github.com/yl2chen/cidranger"
 )
 
@@ -24,6 +23,10 @@ type IPRanger struct {
 	Stats         Stats
 	CoalescedIPV4 []*net.IPNet
 	CoalescedIPV6 []*net.IPNet
+
+	// hostsMu makes an update of Hosts one step. It is not the embedded mutex,
+	// which would block Contains during the disk access.
+	hostsMu sync.Mutex
 }
 
 func New() (*IPRanger, error) {
@@ -181,18 +184,22 @@ func (ir *IPRanger) AddHostWithMetadata(host, metadata string) error {
 	// cache ip/cidr
 	_ = ir.Add(host)
 
+	// The lookup and the store must be one step: callers add hosts
+	// concurrently, and two that both read the old list would each store it
+	// with only their own hostname appended.
+	ir.hostsMu.Lock()
+	defer ir.hostsMu.Unlock()
+
 	// dedupe all the hosts and also keep track of ip => host for the output - just append new hostname
 	if data, ok := ir.Hosts.Get(host); ok {
-		// check if fqdn not contained
 		datas := string(data)
-		if datas != metadata && !stringsutil.ContainsAny(datas, metadata+",", ","+metadata+",", ","+metadata) {
-			hosts := strings.Split(string(data), ",")
-			hosts = append(hosts, metadata)
-			atomic.AddUint64(&ir.Stats.Hosts, 1)
-			return ir.Hosts.Set(host, []byte(strings.Join(hosts, ",")))
+		// compare whole entries: "example.com" is not in "www.example.com,other.com"
+		if metadata == "" || strings.Contains(","+datas+",", ","+metadata+",") {
+			// nothing to add, or host already contained
+			return nil
 		}
-		// host already contained
-		return nil
+		atomic.AddUint64(&ir.Stats.Hosts, 1)
+		return ir.Hosts.Set(host, []byte(datas+","+metadata))
 	}
 	atomic.AddUint64(&ir.Stats.Hosts, 1)
 	return ir.Hosts.Set(host, []byte(metadata))
