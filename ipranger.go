@@ -128,6 +128,16 @@ func (ir *IPRanger) add(host string) error {
 		if err != nil {
 			return err
 		}
+		// Add's contains-check does not look at the trie for a cidr, and the
+		// trie keeps one entry per network, so inserting a network it already
+		// holds only replaces that entry and must not be counted again
+		held, err := ir.holdsNetwork(network)
+		if err != nil {
+			return err
+		}
+		if held {
+			return errors.New("host already added")
+		}
 		// count the addresses only when the trie actually accepts the
 		// network; a failed insert must not inflate the stats
 		if err := ir.iprangerop.Insert(cidranger.NewBasicRangerEntry(*network)); err != nil {
@@ -138,6 +148,21 @@ func (ir *IPRanger) add(host string) error {
 	}
 
 	return nil
+}
+
+// holdsNetwork reports whether the trie has an entry for exactly network.
+func (ir *IPRanger) holdsNetwork(network *net.IPNet) (bool, error) {
+	entries, err := ir.iprangerop.ContainingNetworks(network.IP)
+	if err != nil {
+		return false, err
+	}
+	for _, entry := range entries {
+		held := entry.Network()
+		if held.String() == network.String() {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func (ir *IPRanger) IsValid(host string) bool {
