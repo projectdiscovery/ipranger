@@ -99,3 +99,25 @@ func TestAddHostWithMetadataIgnoresEmptyName(t *testing.T) {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
+
+// An IP first added with an empty hostname gets no empty entry in front of
+// the names added after it, and the empty one is not counted as a host.
+func TestAddHostWithMetadataEmptyNameFirst(t *testing.T) {
+	ir := newTestRanger(t)
+	want := []string{"a.example.com", "b.example.com"}
+	for _, name := range []string{"", want[0], "", want[1]} {
+		if err := ir.AddHostWithMetadata("192.0.2.1", name); err != nil {
+			t.Fatalf("could not add %q: %s", name, err)
+		}
+	}
+	got, err := ir.GetHostsByIP("192.0.2.1")
+	if err != nil {
+		t.Fatalf("could not get hosts: %s", err)
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+	if ir.Stats.Hosts != uint64(len(want)) {
+		t.Errorf("Stats.Hosts = %d, want %d", ir.Stats.Hosts, len(want))
+	}
+}
