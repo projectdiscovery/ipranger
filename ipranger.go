@@ -224,9 +224,15 @@ func (ir *IPRanger) AddHostWithMetadata(host, metadata string) error {
 			return nil
 		}
 		atomic.AddUint64(&ir.Stats.Hosts, 1)
+		if datas == "" {
+			// the IP was first added with no hostname
+			return ir.Hosts.Set(host, []byte(metadata))
+		}
 		return ir.Hosts.Set(host, []byte(datas+","+metadata))
 	}
-	atomic.AddUint64(&ir.Stats.Hosts, 1)
+	if metadata != "" {
+		atomic.AddUint64(&ir.Stats.Hosts, 1)
+	}
 	return ir.Hosts.Set(host, []byte(metadata))
 }
 
