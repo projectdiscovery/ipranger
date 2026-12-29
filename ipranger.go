@@ -108,6 +108,12 @@ func (ir *IPRanger) asIPNet(host string) (*net.IPNet, error) {
 	switch {
 	case iputil.IsCIDR(host):
 		_, network, err = net.ParseCIDR(host)
+	case isIPv4Mapped(host):
+		// Mapped addresses are IPv4 hosts written in IPv6 form. Store them as
+		// IPv4 /32, matching mapped CIDRs such as ::ffff:192.0.2.0/120.
+		// IsIPv4 is true for the dotted spelling, and appending /32 to that
+		// string makes Go parse an IPv6 prefix (::/32) instead of one host.
+		network = iputil.AsIPV4IpNet(net.ParseIP(host).To4().String())
 	case iputil.IsIPv4(host):
 		network = iputil.AsIPV4IpNet(host)
 	case iputil.IsIPv6(host):
@@ -117,6 +123,16 @@ func (ir *IPRanger) asIPNet(host string) (*net.IPNet, error) {
 	}
 
 	return network, err
+}
+
+// isIPv4Mapped reports whether host is an IPv4 address written in IPv6 form,
+// such as ::ffff:192.0.2.10 or ::ffff:c000:20a.
+func isIPv4Mapped(host string) bool {
+	if !iputil.IsIPv6(host) {
+		return false
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.To4() != nil
 }
 
 func (ir *IPRanger) add(host string) error {
