@@ -121,3 +121,33 @@ func TestAddHostWithMetadataEmptyNameFirst(t *testing.T) {
 		t.Errorf("Stats.Hosts = %d, want %d", ir.Stats.Hosts, len(want))
 	}
 }
+
+// An IP added with only an empty hostname has no hostnames, so
+// GetHostsByIP returns the IP itself, not one empty hostname.
+func TestGetHostsByIPWithOnlyEmptyName(t *testing.T) {
+	ir := newTestRanger(t)
+	if err := ir.AddHostWithMetadata("192.0.2.1", ""); err != nil {
+		t.Fatalf("could not add IP: %s", err)
+	}
+	got, err := ir.GetHostsByIP("192.0.2.1")
+	if err != nil {
+		t.Fatalf("could not get hosts: %s", err)
+	}
+	if want := []string{"192.0.2.1"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// A CIDR added with Add is contained, like an IP in it is.
+func TestContainsAddedCIDR(t *testing.T) {
+	ir := newTestRanger(t)
+	if err := ir.Add("10.0.0.0/24"); err != nil {
+		t.Fatalf("could not add CIDR: %s", err)
+	}
+	if !ir.Contains("10.0.0.0/24") {
+		t.Error("added CIDR is not contained")
+	}
+	if ir.Contains("10.0.1.0/24") {
+		t.Error("CIDR that was not added is contained")
+	}
+}
