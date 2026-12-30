@@ -73,6 +73,16 @@ func (ir *IPRanger) Contains(host string) bool {
 		}
 	}
 
+	// A cidr added with Add is held by the trie, not by Hosts, so check
+	// the trie for it as well.
+	if iputil.IsCIDR(host) {
+		if network, err := ir.asIPNet(host); err == nil {
+			if held, err := ir.holdsNetwork(network); err == nil && held {
+				return true
+			}
+		}
+	}
+
 	// fqdn, cidr => check hmap
 	_, ok := ir.Hosts.Get(host)
 	return ok
@@ -244,7 +254,17 @@ func (ir *IPRanger) HasIP(IP string) bool {
 func (ir *IPRanger) GetHostsByIP(IP string) ([]string, error) {
 	dt, ok := ir.Hosts.Get(IP)
 	if ok {
-		return strings.Split(string(dt), ","), nil
+		// An IP added with no hostname is stored with an empty value.
+		// Splitting that gave one empty hostname instead of the IP.
+		var hosts []string
+		for _, host := range strings.Split(string(dt), ",") {
+			if host != "" {
+				hosts = append(hosts, host)
+			}
+		}
+		if len(hosts) > 0 {
+			return hosts, nil
+		}
 	}
 
 	// if not found return the ip
